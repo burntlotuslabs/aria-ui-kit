@@ -1,6 +1,6 @@
 {
   "name": "@burntlotuslabs/aria-ui-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "type": "module",
   "description": "A small component system built on react-aria-components: form fields, overlays, tabs, toasts, themeable tokens, and an accessible sortable/filterable table.",
