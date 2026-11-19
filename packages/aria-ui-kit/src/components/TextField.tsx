@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   SearchField as AriaSearchField,
   type SearchFieldProps as AriaSearchFieldProps,
@@ -20,6 +21,7 @@ export interface TextFieldProps extends AriaTextFieldProps {
   description?: string
   placeholder?: string
   errorMessage?: string | ((validation: ValidationResult) => string)
+  /** `type="password"` adds a show/hide eye button inside the field. */
   /** Render a multi-line textarea instead of an input. */
   multiline?: boolean
 }
@@ -36,6 +38,8 @@ export function TextField({
   multiline,
   ...props
 }: TextFieldProps) {
+  const [revealed, setRevealed] = useState(false)
+  const isPassword = props.type === 'password' && !multiline
   return (
     <AriaTextField
       {...props}
@@ -44,6 +48,47 @@ export function TextField({
       {label && <Label className={fieldLabel}>{label}</Label>}
       {multiline ? (
         <TextArea placeholder={placeholder} rows={3} className={fieldInput} />
+      ) : isPassword ? (
+        <div className="relative">
+          <Input
+            placeholder={placeholder}
+            type={revealed ? 'text' : 'password'}
+            className={cx(fieldInput, 'pr-10')}
+          />
+          <Button
+            aria-label={revealed ? 'Hide password' : 'Show password'}
+            aria-pressed={revealed}
+            onPress={() => setRevealed((value) => !value)}
+            className={cx(
+              'absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-fg-muted',
+              'hover:bg-surface-2 hover:text-fg outline-none focus-visible:ring-2 focus-visible:ring-focus',
+            )}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {revealed ? (
+                <>
+                  <path d="M3 3l18 18" />
+                  <path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.2 4M6.7 6.7C4 8.5 2.5 12 2.5 12S6 19 12 19a9.7 9.7 0 0 0 4.2-.9" />
+                  <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                </>
+              ) : (
+                <>
+                  <path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </>
+              )}
+            </svg>
+          </Button>
+        </div>
       ) : (
         <Input placeholder={placeholder} className={fieldInput} />
       )}

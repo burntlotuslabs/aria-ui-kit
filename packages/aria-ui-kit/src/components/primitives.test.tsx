@@ -53,6 +53,23 @@ describe('TextField', () => {
     await expectNoAxeViolations(container)
   })
 
+  it('password fields get a show/hide button that toggles the input type', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<TextField label="Password" type="password" />)
+    const input = screen.getByLabelText('Password', { selector: 'input' })
+    expect(input).toHaveAttribute('type', 'password')
+    const toggle = screen.getByRole('button', { name: 'Show password' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await user.type(input, 'hunter2')
+    await user.click(toggle)
+    expect(input).toHaveAttribute('type', 'text')
+    expect(input).toHaveValue('hunter2')
+    expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true')
+    await expectNoAxeViolations(container)
+    await user.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(input).toHaveAttribute('type', 'password')
+  })
+
   it('SearchField clears with Escape and with the clear button', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()

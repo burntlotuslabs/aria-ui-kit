@@ -73,6 +73,7 @@ export const Fields: Story = {
     <div className="flex max-w-sm flex-col gap-4">
       <TextField label="Name" description="Shown publicly." />
       <TextField label="Email" isInvalid errorMessage="Enter a valid address." validationBehavior="aria" />
+      <TextField label="Password" type="password" description="Use the eye to check what you typed." />
       <TextField label="Notes" multiline />
       <SearchField label="Search" />
       <Select label="Region" placeholder="Pick one">
