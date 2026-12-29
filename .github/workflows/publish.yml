@@ -5,7 +5,7 @@ on:
     tags: ['*/v*']
 permissions:
   contents: read
-  id-token: write # npm provenance
+  id-token: write # npm trusted publishing (OIDC) and provenance
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -14,7 +14,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm, registry-url: 'https://registry.npmjs.org' }
+        with: { node-version: 24, cache: pnpm, registry-url: 'https://registry.npmjs.org' }
 
       - name: Extract package info
         id: pkg
@@ -46,15 +46,15 @@ jobs:
         working-directory: packages/${{ steps.pkg.outputs.folder }}
         run: for f in dist/index.js dist/index.cjs dist/index.d.ts dist/styles.css; do test -f "$f" || { echo "::error::missing $f"; exit 1; }; done
 
-      - name: Publish
+      # Trusted publishing (OIDC): no NPM_TOKEN. The version is staged, not live, until a maintainer approves it
+      # with 2FA: `npm stage approve <stage-id>` (list with `npm stage list`).
+      - name: Stage for publish
         working-directory: packages/${{ steps.pkg.outputs.folder }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           V="${{ steps.pkg.outputs.version }}"
           if [[ "$V" == *-* ]]; then
             T=$(echo "${V#*-}" | sed -E 's/^([a-zA-Z]+).*/\1/'); T="${T:-pre}"
-            pnpm publish --no-git-checks --provenance --tag "$T"
+            npm stage publish --provenance --access public --tag "$T"
           else
-            pnpm publish --no-git-checks --provenance
+            npm stage publish --provenance --access public
           fi
